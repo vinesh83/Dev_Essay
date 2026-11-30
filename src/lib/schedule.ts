@@ -28,10 +28,10 @@ export type PlanDay = { day: number; secs: Partial<Record<BlockId, number>>; don
 
 export const DEFAULT_PLAN: PlanSettings = {
   on: true,
-  // 45 minutes in all, one straight path: 10 typing, a 5-minute lesson,
-  // 25 of real essay writing, then 5 of free play.
-  weekday: { warmup: 0, typing: 10, break: 0, recess: 5, lesson: 5, writing: 25, explore: 5 },
-  v: 2,
+  // 45 minutes in all, one straight path: a 10-minute typing warm-up, then
+  // straight into 25 minutes of essay writing, a 5-minute lesson, and 5 of free play.
+  weekday: { warmup: 0, typing: 10, break: 0, recess: 0, writing: 25, lesson: 5, explore: 5 },
+  v: 3,
   weekend: { warmup: 10, break: 5, mock: 90, review: 15, explore: 10 },
 };
 
@@ -39,8 +39,8 @@ export const DEFAULT_PLAN: PlanSettings = {
 export const FUN_ROUTES = new Set(["shop", "garage", "cards", "workshop", "drive"]);
 
 export const isWeekend = (d = new Date()) => d.getDay() === 0 || d.getDay() === 6;
-// Weekday settings saved before the forced path (v2) start over at the new defaults.
-const savedWeekday = (s: State) => (s.plan?.v === 2 && s.plan.weekday ? s.plan.weekday : {});
+// Weekday settings saved before typing-then-essay (v3) start over at the new defaults.
+const savedWeekday = (s: State) => (s.plan?.v === 3 && s.plan.weekday ? s.plan.weekday : {});
 export const settings = (s: State): PlanSettings => ({ ...DEFAULT_PLAN, ...s.plan, weekday: { ...DEFAULT_PLAN.weekday, ...savedWeekday(s) }, weekend: { ...DEFAULT_PLAN.weekend, ...s.plan?.weekend } });
 
 // Which rubric part each lesson fixes. The weakest part of the last scored
@@ -128,8 +128,8 @@ export function blocksFor(s: State, weekend = isWeekend()): Block[] {
         { id: "typing", icon: "⌨️", title: "Typing", detail: `Real sentences: fun ones, then ${unit.name} sentences for your essay.`, minutes: m("typing"), route: "typing", routes: ["typing"] },
         { id: "break", icon: "🌿", title: "Break", detail: "Stretch, get water, rest your eyes.", minutes: m("break"), route: "home", routes: [] },
         { id: "recess", icon: "🎮", title: "Free play break", detail: "Road Trip, garage, shop, cards, or crafting. When the clock runs out, you go back to work.", minutes: m("recess"), route: "garage", routes: [] },
-        { id: "lesson", icon: unit.icon, title: `${ses.part === 1 ? "Lesson" : "Review"}: ${LESSONS.find((l) => l.id === ses.lessonId)?.title ?? unit.name}`, detail: ses.part === 1 ? "A new move for your essay. Finish the lesson to move on." : "Practice this move again until it's automatic.", minutes: m("lesson"), route: "lessons", arg: ses.lessonId, routes: ["lessons"] },
         { id: "writing", icon: "✍️", title: "Write your essay", detail: `Brainstorm, outline, then WRITE. Today's focus: ${ses.focus}`, minutes: m("writing"), route: "write", arg: todaysPrompt(s), routes: ["write"] },
+        { id: "lesson", icon: unit.icon, title: `${ses.part === 1 ? "Lesson" : "Review"}: ${LESSONS.find((l) => l.id === ses.lessonId)?.title ?? unit.name}`, detail: ses.part === 1 ? "A new move for your essay. Finish the lesson to move on." : "Practice this move again until it's automatic.", minutes: m("lesson"), route: "lessons", arg: ses.lessonId, routes: ["lessons"] },
         { id: "explore", icon: "🎮", title: "Free explore", detail: "Road Trip, garage, shop, cards, crafting: your choice!", minutes: m("explore"), route: "garage", routes: [] },
       ];
   return list.filter((b) => b.minutes > 0);
@@ -267,6 +267,6 @@ export function setPlan(fn: (p: PlanSettings) => void) {
   update((s) => {
     const p = settings(s);
     fn(p);
-    s.plan = { ...p, v: 2 };
+    s.plan = { ...p, v: 3 };
   });
 }
