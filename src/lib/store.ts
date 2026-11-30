@@ -98,6 +98,7 @@ export type State = {
   curriculumDay?: number; // next Quest Curriculum day to play (1-based)
   curriculumOn?: number; // calendar day the curriculum last advanced
   draft?: Draft; // the practice essay in progress, kept across days
+  pathV?: number; // last daily-path version today's progress was reset for
   essayTimer?: boolean; // show a gentle clock on essays (Parents page). Off by default: time is tracked quietly.
   log?: LogEntry[]; // activity log for the Parents page (screens visited, blocks done)
 };
@@ -152,7 +153,16 @@ const fresh = (): State => ({
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...fresh(), ...JSON.parse(raw) };
+    if (raw) {
+      const st: State = { ...fresh(), ...JSON.parse(raw) };
+      // The weekday path changed to typing-then-essay (plan v3). Time logged
+      // today under the old path left typing at "1 min". Start today fresh, once.
+      if (st.pathV !== 3) {
+        delete st.planDay;
+        st.pathV = 3;
+      }
+      return st;
+    }
   } catch {
     /* private mode or blocked storage: start fresh */
   }
