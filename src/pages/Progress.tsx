@@ -234,6 +234,14 @@ export default function Progress() {
             </select>
             <span className="small muted">Automatic starts with full help and fades after 3 and 6 complete plans.</span>
           </label>
+          <label>
+            Essay timer
+            <select className="field" value={s.essayTimer ? 1 : 0} onChange={(e) => update((st) => void (st.essayTimer = e.target.value === "1"))}>
+              <option value={0}>Off: no clock on essays</option>
+              <option value={1}>On: gentle clock (never auto-submits)</option>
+            </select>
+            <span className="small muted">Time is tracked either way (see Essay history). Turn on as the test nears to practice pacing. Typing drills are not affected.</span>
+          </label>
         </div>
         <div className="row" style={{ marginTop: 14 }}>
           <button

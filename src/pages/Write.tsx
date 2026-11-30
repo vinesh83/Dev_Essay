@@ -47,7 +47,9 @@ function PromptPicker({ mode, onPick }: { mode: WriteMode; onPick: (p: Prompt) =
   const title = mode === "mock" ? "🎯 Mock Test" : mode === "plan" ? "💡 Brainstorm Sprint" : "✍️ Write an Essay";
   const blurb =
     mode === "mock"
-      ? "Real test conditions: 90 minutes, a plain text box, no spellcheck, no hints. Use scratch paper for planning, just like test day."
+      ? s.essayTimer
+        ? "Real test conditions: 90 minutes, a plain text box, no spellcheck, no hints. Use scratch paper for planning, just like test day."
+        : "Test conditions: a plain text box, no spellcheck, no hints, and no clock. Use scratch paper for planning, just like test day."
       : mode === "plan"
         ? "Plan an essay in about 10 minutes. Fast planning makes test day easy."
         : "Follow the 7 steps. You earn coins for every step you finish.";
@@ -73,7 +75,7 @@ function PromptPicker({ mode, onPick }: { mode: WriteMode; onPick: (p: Prompt) =
         </div>
         {mode === "practice" && (
           <p className="small muted">
-            Want the full test? <a href="#/mock">Take a 90-minute mock test</a>.
+            Want the full test? <a href="#/mock">Take a full mock test</a>.
           </p>
         )}
       </div>
@@ -235,7 +237,7 @@ function GuidedEssay({ prompt, mode, onAgain }: { prompt: Prompt; mode: "practic
             </button>
           ))}
           <span className="spacer" />
-          <span className="timer">{mmss(elapsed)}</span>
+          {getState().essayTimer && <span className="timer">{mmss(elapsed)}</span>}
         </div>
         <div className="help-badge small" title={hi.desc}>
           {hi.icon} <b>{hi.name}</b>: {hi.desc}
@@ -248,7 +250,7 @@ function GuidedEssay({ prompt, mode, onAgain }: { prompt: Prompt; mode: "practic
           <h2>
             {step.icon} Step {stepIdx + 1}: {step.name}
           </h2>
-          <p className="muted">{step.goal} <span className="small">(Test-day budget: {step.minutes} min)</span></p>
+          <p className="muted">{step.goal} {getState().essayTimer && <span className="small">(Test-day budget: {step.minutes} min)</span>}</p>
 
           {step.id === "unpack" && (
             <>
@@ -443,22 +445,26 @@ function MockTest({ prompt, mode, onFinish, onAgain }: { prompt: Prompt; mode: "
   const [start, setStart] = useState<number | null>(null);
   const elapsed = useClock(start);
   const left = limit - elapsed;
+  // Off by default: no countdown, no auto-submit. Time is still saved for the Parents page.
+  const timed = !!getState().essayTimer;
   const [scratch, setScratch] = useState("");
   const [text, setText] = useState("");
   const [stage, setStage] = useState<"intro" | "writing" | "reflect" | "grading" | "done">("intro");
   const [selfSteps, setSelfSteps] = useState<StepId[]>([]);
   const [result, setResult] = useState<{ score: RubricScore; coins: number } | null>(null);
   const submitted = useRef(false);
+  const warned = useRef(false);
 
   const minute = elapsed / 60 / scale;
   const nowStep = BUDGET.find((b) => minute < b.to) ?? BUDGET[BUDGET.length - 1];
 
   useEffect(() => {
-    if (stage === "writing" && left <= 0 && !submitted.current) {
-      submitted.current = true;
-      setStage(mode === "mock" ? "reflect" : "grading");
+    // Gentle timer: tell him once when test-day time would be up, never submit for him.
+    if (timed && stage === "writing" && left <= 0 && !warned.current) {
+      warned.current = true;
+      toast("⏰ That's test-day time. Finish your thought, then submit when you're ready.");
     }
-  }, [left, stage, mode]);
+  }, [left, stage, timed]);
 
   useEffect(() => {
     if (stage !== "grading") return;
@@ -486,14 +492,27 @@ function MockTest({ prompt, mode, onFinish, onAgain }: { prompt: Prompt; mode: "
   if (stage === "intro") {
     return (
       <div className="card">
-        <h1>{mode === "mock" ? "🎯 90-Minute Mock Test" : "📝 Starting Essay"}</h1>
+        <h1>{mode === "mock" ? (timed ? "🎯 90-Minute Mock Test" : "🎯 Mock Test") : "📝 Starting Essay"}</h1>
         <p>
           {mode === "mock"
-            ? "This is just like test day: one opinion essay, typed, 90 minutes. No spellcheck, no hints, no copy and paste. Use the scratch paper box (or real paper) to plan."
-            : "Write one essay in 30 minutes. Do your best, there's no wrong answer. This helps the game figure out what to teach you."}
+            ? timed
+              ? "This is just like test day: one opinion essay, typed, about 90 minutes. No spellcheck, no hints, no copy and paste. Use the scratch paper box (or real paper) to plan."
+              : "This is just like test day: one opinion essay, typed. No spellcheck, no hints, no copy and paste. There's no clock. Take your time and do every step. Use the scratch paper box (or real paper) to plan."
+            : timed
+              ? "Write one essay in about 30 minutes. Do your best, there's no wrong answer. This helps the game figure out what to teach you."
+              : "Write one essay. There's no clock, so take your time. Do your best, there's no wrong answer. This helps the game figure out what to teach you."}
         </p>
-        <h3>Time plan</h3>
-        <ul>{budgetLabel.map((l) => <li key={l}>{l}</li>)}</ul>
+        {timed ? (
+          <>
+            <h3>Time plan</h3>
+            <ul>{budgetLabel.map((l) => <li key={l}>{l}</li>)}</ul>
+          </>
+        ) : (
+          <>
+            <h3>Your steps</h3>
+            <ol>{STEPS.map((st) => <li key={st.id}>{st.icon} {st.name}</li>)}</ol>
+          </>
+        )}
         <button
           className="btn big"
           onClick={() => {
@@ -501,7 +520,7 @@ function MockTest({ prompt, mode, onFinish, onAgain }: { prompt: Prompt; mode: "
             setStage("writing");
           }}
         >
-          Start the clock ⏱️
+          {timed ? "Start the clock ⏱️" : "Start writing ✏️"}
         </button>
       </div>
     );
@@ -529,16 +548,18 @@ function MockTest({ prompt, mode, onFinish, onAgain }: { prompt: Prompt; mode: "
 
   return (
     <>
-      <div className="row" style={{ marginBottom: 10 }}>
-        <span className="pill">Now: {nowStep.icon} {nowStep.name}</span>
-        <span className="spacer" />
-        <span className={`timer ${left < 600 ? "low" : ""}`}>⏱️ {mmss(left)} left</span>
-      </div>
+      {timed && (
+        <div className="row" style={{ marginBottom: 10 }}>
+          <span className="pill">Now: {nowStep.icon} {nowStep.name}</span>
+          <span className="spacer" />
+          <span className="timer">⏱️ {left > 0 ? `${mmss(left)} left` : "test time is up"}</span>
+        </div>
+      )}
       <div className="mock-shell">
         <div className="mock-head">
           <b>Extended Constructed Response</b>
           <span className="spacer" />
-          <span>Time remaining: {mmss(left)}</span>
+          {timed && <span>{left > 0 ? `Time remaining: ${mmss(left)}` : "Take your time to finish"}</span>}
         </div>
         <div className="mock-body">
           <p><b>{prompt.question}</b></p>
@@ -570,7 +591,7 @@ function MockTest({ prompt, mode, onFinish, onAgain }: { prompt: Prompt; mode: "
               className="btn"
               disabled={words(text) < 20}
               onClick={() => {
-                if (left > 300 && !confirmFinish()) return;
+                if ((timed ? left > 300 : true) && !confirmFinish(timed)) return;
                 submitted.current = true;
                 setStage(mode === "mock" ? "reflect" : "grading");
               }}
@@ -586,9 +607,9 @@ function MockTest({ prompt, mode, onFinish, onAgain }: { prompt: Prompt; mode: "
 
 // Inline confirmation without a browser dialog: a second click within 4s submits.
 let lastAsk = 0;
-function confirmFinish() {
+function confirmFinish(timed: boolean) {
   if (Date.now() - lastAsk < 4000) return true;
   lastAsk = Date.now();
-  toast("You still have time! Revise and proofread first. Click Submit again to finish.");
+  toast(timed ? "You still have time! Revise and proofread first. Click Submit again to finish." : "Did you revise and proofread? Click Submit again to finish.");
   return false;
 }

@@ -34,6 +34,8 @@ export default function PathBar({ route }: { route: string }) {
   const curLeft = Math.max(0, cur.minutes * 60 - blockSecs(s, cur.id) - pendingSecs());
   const needWords = cur.id === "writing" ? Math.max(0, WORDS_PER_DAY - wordsToday(s)) : 0;
   const onIt = recess ? route !== "home" : route === cur.route;
+  // Essays have no visible clock unless a parent turns the essay timer on.
+  const calm = (cur.id === "writing" || cur.id === "mock") && !s.essayTimer;
 
   let status: string;
   if (cur.id === "break") status = "🌿 Break: the clock runs by itself.";
@@ -42,6 +44,8 @@ export default function PathBar({ route }: { route: string }) {
   else if (!running) status = "⏸️ Clock paused. Keep typing to make it move!";
   else if (cur.id === "lesson" || cur.id === "review") status = "🎓 Finish the lesson to move on.";
   else if (cur.id === "mock") status = "🎯 Turn in your test essay to move on.";
+  else if (calm && cur.id === "writing" && needWords > 0) status = `✍️ ${wordsToday(s)}/${WORDS_PER_DAY} new essay words today. No rush: write, then turn in your essay.`;
+  else if (calm && cur.id === "writing") status = "✍️ Great writing today! Finish your steps and turn in your essay when you're ready.";
   else if (cur.id === "writing" && curLeft <= 0 && needWords > 0) status = `✍️ Time's up, but write ${needWords} more words of your essay first!`;
   else if (cur.id === "writing") status = `✍️ ${wordsToday(s)}/${WORDS_PER_DAY} new essay words today · turn in your essay to finish early`;
   else status = `⏱️ ${clock(curLeft)} left in ${cur.title.toLowerCase()}`;
@@ -49,8 +53,17 @@ export default function PathBar({ route }: { route: string }) {
   return (
     <div className={`pathbar ${running ? "running" : "paused"}`}>
       <div className="pathbar-clock">
-        <span className="pathbar-label">{recess ? "🎮 Back to work in" : "🎮 Free play in"}</span>
-        <span className="pathbar-time">{clock(recess ? breakLeft(s) / 1000 : left)}</span>
+        {calm ? (
+          <>
+            <span className="pathbar-label">🎮 Free play</span>
+            <span className="pathbar-time">after your essay</span>
+          </>
+        ) : (
+          <>
+            <span className="pathbar-label">{recess ? "🎮 Back to work in" : "🎮 Free play in"}</span>
+            <span className="pathbar-time">{clock(recess ? breakLeft(s) / 1000 : left)}</span>
+          </>
+        )}
       </div>
       <div className="pathbar-mid">
         <div className="pathbar-top">

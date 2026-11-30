@@ -98,6 +98,7 @@ export type State = {
   curriculumDay?: number; // next Quest Curriculum day to play (1-based)
   curriculumOn?: number; // calendar day the curriculum last advanced
   draft?: Draft; // the practice essay in progress, kept across days
+  essayTimer?: boolean; // show a gentle clock on essays (Parents page). Off by default: time is tracked quietly.
   log?: LogEntry[]; // activity log for the Parents page (screens visited, blocks done)
 };
 

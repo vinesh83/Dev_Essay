@@ -120,7 +120,7 @@ export default function Results({ score, coins, steps, onAgain }: { score: Rubri
       <div className="card">
         <h2>Train next</h2>
         <div className="row">
-          {score.skills.length === 0 && <span className="muted">No weak spots found. Try a 90-minute mock test to push yourself!</span>}
+          {score.skills.length === 0 && <span className="muted">No weak spots found. Try a full mock test to push yourself!</span>}
           {score.skills.slice(0, 4).map((sk) => (
             <button key={sk} className="btn ghost" onClick={() => go("drills", sk)}>
               🥋 {SKILLS[sk]?.name ?? sk}
