@@ -201,7 +201,7 @@ function finish(id: BlockId) {
       update((st) => void (st.planDay = { ...dayState(st), bonus: true }));
       giveChest(weekend ? "gold" : "silver", weekend ? "finishing weekend training" : "finishing today's plan");
     }
-    if (!weekend) advanceCurriculum();
+    if (!weekend && !isArenaDay(s)) advanceCurriculum();
     lightStreak();
   }
   onDone(block, next ?? list.find((b) => b.id === "explore") ?? null);

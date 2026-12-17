@@ -77,7 +77,7 @@ export default function Arena() {
           }}
         />
       ) : (
-        <Round key={qi} item={item} owed={(s.arena?.items[item.id]?.owe ?? 0) > 0} onNext={next} />
+        <Round key={qi} item={item} owed={owedToday(getState()).includes(item.id)} onNext={next} />
       )}
     </div>
   );
@@ -141,7 +141,8 @@ const shuffled = <T,>(xs: T[], seed: string) => {
   return xs.map((x, i) => ({ x, i, k: Math.sin(h + i * 99) })).sort((a, b) => a.k - b.k);
 };
 
-function Round({ item, owed, onNext }: { item: Item; owed: boolean; onNext: () => void }) {
+function Round({ item, owed: owed0, onNext }: { item: Item; owed: boolean; onNext: () => void }) {
+  const [owed] = useState(owed0);
   const boss = BOSSES[item.kind];
   const [phase, setPhase] = useState<Phase>(item.kind === "prove" || item.kind === "hook" || item.kind === "duel" || item.kind === "realfake" ? "pick" : "type");
   const [res, setRes] = useState<Result | null>(null);
