@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { SkillId } from "../data/drills";
 import type { StepId } from "../data/process";
 import type { PlanDay, PlanSettings } from "./schedule";
+import type { ArenaState } from "./arena";
 
 // All progress lives in this browser (localStorage). No login needed.
 
@@ -100,6 +101,10 @@ export type State = {
   draft?: Draft; // the practice essay in progress, kept across days
   pathV?: number; // last daily-path version today's progress was reset for
   essayTimer?: boolean; // show a gentle clock on essays (Parents page). Off by default: time is tracked quietly.
+  arena?: ArenaState; // Fix-It Arena progress
+  arenaDays?: number[]; // weekdays (0 = Sunday) that are Arena days instead of essay days
+  arenaToday?: number; // a parent made this one calendar day an Arena day
+  arenaOffToday?: number; // a parent made this one calendar day an essay day
   log?: LogEntry[]; // activity log for the Parents page (screens visited, blocks done)
 };
 

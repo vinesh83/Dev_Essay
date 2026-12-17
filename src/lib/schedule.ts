@@ -9,7 +9,7 @@ import { lightStreak } from "./streak";
 // cards, crafting) open only at Free Explore time. A parent can change
 // block lengths, turn the plan off, or unlock a day on the Parents page.
 
-export type BlockId = "warmup" | "typing" | "break" | "recess" | "lesson" | "writing" | "mock" | "review" | "explore";
+export type BlockId = "warmup" | "typing" | "break" | "recess" | "lesson" | "writing" | "mock" | "review" | "explore" | "arena";
 
 export type Block = {
   id: BlockId;
@@ -109,7 +109,20 @@ export function mockPrompt(s: State): string {
   return list[(today() * 7) % list.length].id;
 }
 
+/** Fix-It Arena days replace the essay with up to 45 minutes of Arena. */
+export const ARENA_MIN = 45;
+export function isArenaDay(s: State, d = new Date()): boolean {
+  if (s.arenaOffToday === today()) return false;
+  if (s.arenaToday === today()) return true;
+  return !!s.arenaDays?.includes(d.getDay());
+}
+
 export function blocksFor(s: State, weekend = isWeekend()): Block[] {
+  if (isArenaDay(s))
+    return [
+      { id: "arena", icon: "🏟️", title: "Fix-It Arena", detail: "Beat the bosses: run-ons, capitals, proofreading. Every 5 right = 1 game minute!", minutes: ARENA_MIN, route: "arena", routes: ["arena"] },
+      { id: "explore", icon: "🎮", title: "Free explore", detail: "Road Trip, garage, shop, cards, crafting: your choice!", minutes: 5, route: "garage", routes: [] },
+    ];
   const len = weekend ? settings(s).weekend : settings(s).weekday;
   const m = (id: BlockId) => len[id] ?? 0;
   const lesson = todaysLesson(s);

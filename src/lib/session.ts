@@ -2,12 +2,13 @@ import { useEffect, useRef } from "react";
 import { giveChest, getState, today, update } from "./store";
 import { addPlanSeconds, tickBreak } from "./schedule";
 import { lightStreak } from "./streak";
+import { addArenaSecs } from "./arena";
 
 // Daily practice clock. It counts a second only when Dev is on a practice
 // screen, the tab is visible, and he pressed a key or clicked in the last
 // 60 seconds. Hitting the daily goal (the Daily Plan's work minutes) earns a gold treasure chest.
 
-const PRACTICE_ROUTES = new Set(["typing", "drills", "write", "brainstorm", "mock", "diagnostic", "lessons"]);
+const PRACTICE_ROUTES = new Set(["typing", "drills", "write", "brainstorm", "mock", "diagnostic", "lessons", "arena"]);
 const IDLE_MS = 60_000;
 
 let lastInput = Date.now();
@@ -41,6 +42,7 @@ export function usePracticeClock(route: string, onGoal: () => void) {
       pending.current = 0;
       pendingNow = 0;
       addPlanSeconds(route, add);
+      if (route === "arena") addArenaSecs(add);
       const day = String(today());
       let hitGoal = false;
       update((s) => {

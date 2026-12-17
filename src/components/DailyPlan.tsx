@@ -119,7 +119,7 @@ export function LockedScreen({ route }: { route: string }) {
   );
 }
 
-const LABEL: Record<BlockId, string> = { warmup: "Warm-up", typing: "Typing", break: "Break", recess: "Free play break", lesson: "Lesson", writing: "Writing", mock: "Mock test", review: "Score review", explore: "Free explore" };
+const LABEL: Record<BlockId, string> = { warmup: "Warm-up", typing: "Typing", break: "Break", recess: "Free play break", lesson: "Lesson", writing: "Writing", mock: "Mock test", review: "Score review", explore: "Free explore", arena: "Fix-It Arena" };
 
 /** Parents page: block lengths, on/off, and a one-day unlock. */
 export function PlanEditor() {

@@ -28,15 +28,17 @@ import Typing from "./pages/Typing";
 import Workshop from "./pages/Workshop";
 import Drive from "./pages/Drive";
 import Write from "./pages/Write";
+import Arena from "./pages/Arena";
 
 setCoinMultiplier(coinMultiplier);
 setXpHook(onXp);
 
-export type Route = "home" | "typing" | "drills" | "write" | "brainstorm" | "mock" | "progress" | "shop" | "cards" | "diagnostic" | "lessons" | "garage" | "workshop" | "drive";
+export type Route = "home" | "typing" | "drills" | "write" | "brainstorm" | "mock" | "progress" | "shop" | "cards" | "diagnostic" | "lessons" | "garage" | "workshop" | "drive" | "arena";
 
 const NAV: [Route, string, string][] = [
   ["home", "🏠", "Home"],
   ["lessons", "🎓", "Learn"],
+  ["arena", "🏟️", "Arena"],
   ["typing", "⌨️", "Typing"],
   ["drills", "🥋", "Drills"],
   ["write", "✍️", "Write"],
@@ -194,6 +196,7 @@ export default function App() {
         ) : offPath ? null : (
         <>
         {route === "home" && <Home />}
+        {route === "arena" && <Arena />}
         {route === "typing" && <Typing />}
         {route === "drills" && <Drills key={arg ?? "mixed"} focus={arg} />}
         {route === "write" && <Write key={"w" + (arg ?? "")} mode="practice" promptId={arg} />}

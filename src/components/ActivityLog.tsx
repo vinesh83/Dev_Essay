@@ -5,7 +5,7 @@ import { useStore, type LogEntry } from "../lib/store";
 // activity log (every screen opened, every block finished, every time the
 // path sent him back).
 
-const NAMES: Record<string, string> = { home: "Home", typing: "Typing", drills: "Drills", write: "Essay writing", brainstorm: "Brainstorm", mock: "Mock test", lessons: "Lessons", shop: "Shop", cards: "Cards", garage: "Garage", drive: "Road Trip", workshop: "Craft", progress: "Parents", diagnostic: "Starting check" };
+const NAMES: Record<string, string> = { home: "Home", typing: "Typing", drills: "Drills", write: "Essay writing", brainstorm: "Brainstorm", mock: "Mock test", lessons: "Lessons", shop: "Shop", cards: "Cards", garage: "Garage", drive: "Road Trip", workshop: "Craft", progress: "Parents", arena: "Fix-It Arena", diagnostic: "Starting check" };
 const GAP = 10 * 60_000; // a screen left open longer than this counts as 10 minutes
 
 const dayKey = (t: number) => new Date(t).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
